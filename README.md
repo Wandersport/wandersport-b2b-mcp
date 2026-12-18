@@ -75,7 +75,7 @@ Add to Cursor's MCP configuration (for example, `.cursor/mcp.json`). Set `APIFY_
 
 ### Codex
 
-Add to the local Codex `config.toml`, with `APIFY_TOKEN` available in the launching environment.
+Add to the local Codex `config.toml`. Replace the illustrative path with the absolute path to your built server. Set `APIFY_TOKEN` in the environment launching Codex using your local secret settings. The `env_vars` entry forwards the token by name, so no token value needs to be stored in TOML.
 
 ```toml
 [mcp_servers.wandersport-b2b]

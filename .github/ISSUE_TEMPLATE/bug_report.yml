@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible problem with the MCP wrapper.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow [SECURITY.md](https://github.com/Wandersport/wandersport-b2b-mcp/blob/HEAD/SECURITY.md).
+        Do not include tokens, personal information, private datasets or sensitive logs.
+        Use mocked responses or synthetic examples to avoid paid Actor runs.
+  - type: input
+    id: version
+    attributes:
+      label: Server version or commit
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your operating system, Node.js version, MCP client and installation method.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the tool name and sanitized example arguments if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include relevant redacted error messages and whether the problem occurs with mocked responses.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed credentials, private data and sensitive logs from this report.
+          required: true
