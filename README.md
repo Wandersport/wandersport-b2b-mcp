@@ -156,6 +156,9 @@ unzip -q release/wandersport-b2b-mcp.mcpb -d release/extracted
 node scripts/smoke-bundle.mjs release/extracted/dist/index.js
 ```
 
+## Need a custom integration or web app?
+Explore [n8n lead automation ($350)](https://contra.com/s/LOP6NBr2-custom-n8n-ai-lead-qualification-and-follow-up-automation) or a [custom web app ($490)](https://contra.com/s/667AEWs6-replace-fragile-spreadsheets-and-manual-ops-with-one-coded-web-app).
+
 ## License
 
 MIT, copyright 2026 Daniel Vazquez. Actor execution is billed separately by Apify.
