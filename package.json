@@ -1,0 +1,47 @@
+{
+  "name": "wandersport-b2b-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for B2B research, redesign leads and developer market intelligence via Apify",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "npm run build && node --test test/*.test.mjs",
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "apify",
+    "b2b",
+    "lead-generation",
+    "market-research"
+  ],
+  "author": "Daniel Vazquez",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "wandersport-b2b-mcp": "dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wandersport/wandersport-b2b-mcp.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "dockerfile-ast": "^0.7.1",
+    "typescript": "^5.9.3"
+  },
+  "files": [
+    "dist",
+    "server.json"
+  ],
+  "mcpName": "io.github.Wandersport/wandersport-b2b-mcp"
+}
