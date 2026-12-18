@@ -2,7 +2,13 @@
 
 Find website redesign leads, enrich B2B company firmographics, discover VS Code extension and Apify Store opportunities, analyze GitHub repositories, and monitor EU remote tech jobs from an MCP client.
 
-This free MIT-licensed TypeScript stdio wrapper invokes Daniel Vazquez's six paid Apify Actors using your own Apify account. Tool discovery works without a token. The v1.0.0 MCP registry release is prepared for distribution as an MCPB bundle via GitHub Releases.
+This free MIT-licensed TypeScript stdio wrapper invokes Daniel Vazquez's six paid Apify Actors using your own Apify account. Tool discovery works without a token. The public [v1.0.0 release](https://github.com/Wandersport/wandersport-b2b-mcp/releases/tag/v1.0.0) provides an MCPB bundle and is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=wandersport-b2b-mcp).
+
+## Glama
+
+[![Glama quality score](https://glama.ai/mcp/servers/Wandersport/wandersport-b2b-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Wandersport/wandersport-b2b-mcp)
+
+See the [Glama listing](https://glama.ai/mcp/servers/Wandersport/wandersport-b2b-mcp) for quality information and use the [Glama MCP Inspector](https://glama.ai/mcp/inspector) to inspect tools.
 
 ## Tools and pricing
 
@@ -138,7 +144,7 @@ Audit only sites you are permitted to investigate. The GitHub Actor has an optio
 
 The release workflow runs on the `v1.0.0` tag. To retry, dispatch the workflow on that same tag. It verifies existing release assets against the tagged commit and build provenance, uploads only absent assets and checks anonymous download before publishing through GitHub OIDC. A matching existing registry version is reused.
 
-The MCPB contains compiled JavaScript and all production dependencies, requiring a Node.js 22+ runtime supplied by the host. After the release is available, MCPB-compatible clients can install the `.mcpb` asset and prompt for the Apify token. New GHCR packages default to private, so the public GitHub release asset is used for registry distribution. The Dockerfile remains usable for local builds.
+The MCPB contains compiled JavaScript and all production dependencies, requiring a Node.js 22+ runtime supplied by the host. MCPB-compatible clients can install the `.mcpb` asset and prompt for the Apify token. New GHCR packages default to private, so the public GitHub release asset is used for registry distribution. The Dockerfile remains usable for local builds.
 
 Local release validation (after `npm ci` and `npm test`):
 
