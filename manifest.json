@@ -1,0 +1,29 @@
+{
+  "manifest_version": "0.3",
+  "name": "wandersport-b2b-mcp",
+  "version": "1.0.0",
+  "description": "Website audits, company enrichment, developer market research and EU remote jobs via Apify.",
+  "author": { "name": "Daniel Vazquez" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/Wandersport/wandersport-b2b-mcp" },
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": { "APIFY_TOKEN": "${user_config.apify_token}" }
+    }
+  },
+  "tools_generated": true,
+  "compatibility": { "runtimes": { "node": ">=22" } },
+  "user_config": {
+    "apify_token": {
+      "type": "string",
+      "title": "Apify token",
+      "description": "Your Apify token for paid Actor runs.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

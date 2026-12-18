@@ -2,7 +2,7 @@
 
 Find website redesign leads, enrich B2B company firmographics, discover VS Code extension and Apify Store opportunities, analyze GitHub repositories, and monitor EU remote tech jobs from an MCP client.
 
-This free MIT-licensed TypeScript stdio wrapper invokes Daniel Vazquez's six paid Apify Actors using your own Apify account. Tool discovery works without a token. The npm package and MCP registry entry are planned releases.
+This free MIT-licensed TypeScript stdio wrapper invokes Daniel Vazquez's six paid Apify Actors using your own Apify account. Tool discovery works without a token. The v1.0.0 MCP registry release is prepared for distribution as an MCPB bundle via GitHub Releases.
 
 ## Tools and pricing
 
@@ -23,7 +23,7 @@ Website Redesign Lead Scorer's verified build 1.2.1 identifies paid advertising 
 
 ## Install from source
 
-Node.js 22+ and npm are required. The clone command is for the planned source repository once available. With a local checkout, start at `npm ci`.
+Node.js 22+ and npm are required. With a local checkout, start at `npm ci`.
 
 ```sh
 git clone https://github.com/Wandersport/wandersport-b2b-mcp.git
@@ -132,7 +132,23 @@ Audit only sites you are permitted to investigate. The GitHub Actor has an optio
 
 ## Development
 
-`npm test` runs offline mocked HTTP tests, stdio discovery and missing-token checks, registry schema validation and Dockerfile parsing. The MCP registry metadata in `server.json` describes the planned npm release; publishing is a separate operation.
+`npm test` runs offline mocked HTTP tests, stdio discovery and missing-token checks, registry schema validation and Dockerfile parsing. The source `server.json` is a template for the MCPB release. The workflow generates `release/server.json` with the actual SHA-256 of the bundle before publisher validation.
+
+## Release v1.0.0
+
+The release workflow runs on the `v1.0.0` tag. To retry, dispatch the workflow on that same tag. It verifies existing release assets against the tagged commit and build provenance, uploads only absent assets and checks anonymous download before publishing through GitHub OIDC. A matching existing registry version is reused.
+
+The MCPB contains compiled JavaScript and all production dependencies, requiring a Node.js 22+ runtime supplied by the host. After the release is available, MCPB-compatible clients can install the `.mcpb` asset and prompt for the Apify token. New GHCR packages default to private, so the public GitHub release asset is used for registry distribution. The Dockerfile remains usable for local builds.
+
+Local release validation (after `npm ci` and `npm test`):
+
+```sh
+python3 scripts/build-bundle.py
+python3 scripts/release-manifest.py release/wandersport-b2b-mcp.mcpb > release/server.json
+mcp-publisher validate release/server.json
+unzip -q release/wandersport-b2b-mcp.mcpb -d release/extracted
+node scripts/smoke-bundle.mjs release/extracted/dist/index.js
+```
 
 ## License
 

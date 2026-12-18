@@ -105,6 +105,7 @@ test("real stdio initialize, list six strict schemas and missing token", async t
   await client.connect(transport);
   t.after(() => client.close());
   assert.equal(client.getServerVersion().name, "wandersport-b2b-mcp");
+  assert.equal(client.getServerVersion().version, "1.0.0");
   const { tools } = await client.listTools();
   assert.equal(tools.length, 6);
   assert.deepEqual(new Set(tools.map(tool => tool.name)), new Set(Object.keys(examples)));
@@ -134,7 +135,11 @@ test("registry manifest validates against official schema and agrees with packag
   assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
   assert.equal(manifest.name, pkg.mcpName);
   assert.equal(manifest.version, pkg.version);
-  assert.equal(manifest.packages[0].identifier, pkg.name);
+  assert.equal(json("package-lock.json").version, pkg.version);
+  assert.equal(json("package-lock.json").packages[""].version, pkg.version);
+  assert.equal(json("manifest.json").version, pkg.version);
+  assert.equal(manifest.packages[0].registryType, "mcpb");
+  assert.equal(manifest.packages[0].identifier, `${manifest.repository.url}/releases/download/v${pkg.version}/${pkg.name}.mcpb`);
   assert.equal(manifest.packages[0].version, pkg.version);
 });
 
@@ -144,5 +149,6 @@ test("Dockerfile parses as a multi-stage non-root stdio image", () => {
   assert.equal(instructions.filter(i => i.getKeyword() === "FROM").length, 2);
   assert.equal(instructions.at(-1).getKeyword(), "ENTRYPOINT");
   assert.match(instructions.at(-1).getArgumentsContent(), /dist\/index\.js/);
+  assert.ok(instructions.some(i => i.getKeyword() === "LABEL" && i.getArgumentsContent() === 'io.modelcontextprotocol.server.name="io.github.Wandersport/wandersport-b2b-mcp"'));
   assert.ok(instructions.some(i => i.getKeyword() === "USER" && i.getArgumentsContent() === "node"));
 });

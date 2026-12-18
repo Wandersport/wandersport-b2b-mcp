@@ -4,3 +4,7 @@ dist/
 .env.*
 *.log
 *.tgz
+
+release/
+.publisher.tgz
+mcp-publisher

@@ -10,7 +10,7 @@ const failure = (text: string) => ({
 
 export function createServer(fetcher: typeof fetch = fetch, getToken = () => process.env.APIFY_TOKEN) {
   const server = new Server(
-    { name: "wandersport-b2b-mcp", version: "0.1.0" },
+    { name: "wandersport-b2b-mcp", version: "1.0.0" },
     { capabilities: { tools: {} } },
   );
 

@@ -1,0 +1,113 @@
+name: Publish MCP Registry release
+on:
+  push:
+    tags: [v1.0.0]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: mcp-release-v1.0.0
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'Wandersport/wandersport-b2b-mcp' && github.ref == 'refs/tags/v1.0.0'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ASSET: wandersport-b2b-mcp.mcpb
+      TAG: v1.0.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Install pinned registry publisher
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.37/mcp-publisher_linux_amd64.tar.gz \
+            -o publisher.tar.gz
+          echo 'b02fb3df0a3ae35a1ebcf66cf64f367890360ac7a143c8a2a597f541586be4e4  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+      - name: Reconcile release asset
+        id: existing
+        run: |
+          mkdir -p release
+          status=$(curl -sS -o release-info.json -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG")
+          case "$status" in
+            200)
+              jq -e --arg tag "$TAG" '.tag_name == $tag and (.draft | not) and (.prerelease | not)' release-info.json
+              if jq -e --arg name "$ASSET" '.assets | any(.name == $name)' release-info.json; then
+                curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET" -o "release/$ASSET"
+                gh attestation verify "release/$ASSET" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+                echo 'present=true' >> "$GITHUB_OUTPUT"
+              else
+                echo 'present=false' >> "$GITHUB_OUTPUT"
+              fi
+              echo 'release_exists=true' >> "$GITHUB_OUTPUT"
+              ;;
+            404)
+              echo 'present=false' >> "$GITHUB_OUTPUT"
+              echo 'release_exists=false' >> "$GITHUB_OUTPUT"
+              ;;
+            *) exit 1 ;;
+          esac
+      - name: Build bundle
+        if: steps.existing.outputs.present == 'false'
+        run: python3 scripts/build-bundle.py
+      - name: Generate and validate server.json
+        run: |
+          python3 scripts/release-manifest.py "release/$ASSET" > release/server.json
+          ./mcp-publisher validate release/server.json
+      - name: Smoke test extracted bundle
+        run: |
+          unzip -q "release/$ASSET" -d release/extracted
+          node scripts/smoke-bundle.mjs release/extracted/dist/index.js
+      - name: Attest bundle
+        if: steps.existing.outputs.present == 'false'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/wandersport-b2b-mcp.mcpb
+      - name: Create release if absent
+        if: steps.existing.outputs.release_exists == 'false'
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+      - name: Upload bundle if absent
+        if: steps.existing.outputs.present == 'false'
+        run: gh release upload "$TAG" "release/$ASSET"
+      - name: Verify public download and provenance
+        run: |
+          mkdir -p release/public
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET" -o "release/public/$ASSET"
+          cmp "release/$ASSET" "release/public/$ASSET"
+          gh attestation verify "release/public/$ASSET" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+      - name: Publish or reconcile official registry entry
+        run: |
+          endpoint='https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Wandersport%2Fwandersport-b2b-mcp/versions/1.0.0'
+          status=$(curl -sS -o registry-entry.json -w '%{http_code}' "$endpoint")
+          case "$status" in
+            200) ;;
+            404)
+              ./mcp-publisher login github-oidc
+              ./mcp-publisher publish release/server.json
+              curl -fsS "$endpoint?verify=$GITHUB_RUN_ID" -o registry-entry.json
+              ;;
+            *) exit 1 ;;
+          esac
+          jq -e --slurpfile expected release/server.json '
+            .server as $actual | $expected[0] as $wanted |
+            $actual.name == $wanted.name and
+            $actual.version == $wanted.version and
+            ($actual.packages | length) == 1 and
+            ($actual.packages[0] | contains($wanted.packages[0])) and
+            $actual.packages[0].fileSha256 == $wanted.packages[0].fileSha256
+          ' registry-entry.json
