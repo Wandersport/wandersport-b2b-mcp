@@ -24,3 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t wandersport-b2b-mcp .
+      - name: Exercise shared ledgers on slim and Alpine
+        run: |
+          docker run --rm --entrypoint node -v "$PWD/test:/app/test:ro" wandersport-b2b-mcp --test test/ledger.test.mjs
+          docker run --rm --entrypoint tar wandersport-b2b-mcp -cf - dist | tar -xf -
+          docker run --rm -v "$PWD:/app:ro" -w /app node:24-alpine node --test test/ledger.test.mjs

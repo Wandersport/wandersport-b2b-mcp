@@ -7,8 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Added
 
+- Optional daily spending cap shared by local processes using the same token and ledger. Each paid call reserves its maximum charge before starting. Unconfirmed charges keep their reservation.
+- Concurrent process, stale lock, privacy, UTC rollover and run settlement checks.
 - Project changelog, security reporting guidance, contribution guidelines and a bug report form.
 
 ### Changed
@@ -27,5 +31,6 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 Release date follows the GitHub publication timestamp in UTC (December 19 in Europe/Madrid).
 
-[Unreleased]: https://github.com/Wandersport/wandersport-b2b-mcp/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Wandersport/wandersport-b2b-mcp/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Wandersport/wandersport-b2b-mcp/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Wandersport/wandersport-b2b-mcp/releases/tag/v1.0.0

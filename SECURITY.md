@@ -2,7 +2,7 @@
 
 ## Versions
 
-The current published version is [1.0.0](https://github.com/Wandersport/wandersport-b2b-mcp/releases/tag/v1.0.0).
+Check the [latest published release](https://github.com/Wandersport/wandersport-b2b-mcp/releases/latest) before reporting.
 Include the version or commit you tested when reporting a vulnerability. There is no published support lifetime or response-time commitment.
 
 ## Reporting vulnerabilities

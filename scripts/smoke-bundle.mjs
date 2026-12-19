@@ -11,7 +11,7 @@ try {
     env: { APIFY_TOKEN: '' },
     stderr: 'pipe',
   }));
-  assert.equal(client.getServerVersion().version, '1.0.0');
+  assert.equal(client.getServerVersion().version, '1.1.0');
   assert.equal((await client.listTools()).tools.length, 6);
   assert.equal((await client.callTool({ name: 'audit_website_redesign', arguments: {} })).isError, true);
 } finally {

@@ -1,7 +1,7 @@
 name: Publish MCP Registry release
 on:
   push:
-    tags: [v1.0.0]
+    tags: [v1.1.0]
   workflow_dispatch:
 
 permissions:
@@ -11,17 +11,17 @@ permissions:
   attestations: write
 
 concurrency:
-  group: mcp-release-v1.0.0
+  group: mcp-release-v1.1.0
   cancel-in-progress: false
 
 jobs:
   release:
-    if: github.repository == 'Wandersport/wandersport-b2b-mcp' && github.ref == 'refs/tags/v1.0.0'
+    if: github.repository == 'Wandersport/wandersport-b2b-mcp' && github.ref == 'refs/tags/v1.1.0'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       ASSET: wandersport-b2b-mcp.mcpb
-      TAG: v1.0.0
+      TAG: v1.1.0
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,7 +80,7 @@ jobs:
           subject-path: release/wandersport-b2b-mcp.mcpb
       - name: Create release if absent
         if: steps.existing.outputs.release_exists == 'false'
-        run: gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes "Optional shared daily Apify spending cap per token and UTC day. Each run reserves its maximum charge before launch. Unconfirmed charges keep the full reservation. See the README for setup and filesystem requirements."
       - name: Upload bundle if absent
         if: steps.existing.outputs.present == 'false'
         run: gh release upload "$TAG" "release/$ASSET"
@@ -92,7 +92,7 @@ jobs:
           gh attestation verify "release/public/$ASSET" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
       - name: Publish or reconcile official registry entry
         run: |
-          endpoint='https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Wandersport%2Fwandersport-b2b-mcp/versions/1.0.0'
+          endpoint='https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Wandersport%2Fwandersport-b2b-mcp/versions/1.1.0'
           status=$(curl -sS -o registry-entry.json -w '%{http_code}' "$endpoint")
           case "$status" in
             200) ;;

@@ -2,7 +2,7 @@
 
 Find website redesign leads, enrich B2B company firmographics, discover VS Code extension and Apify Store opportunities, analyze GitHub repositories, and monitor EU remote tech jobs from an MCP client.
 
-This free MIT-licensed TypeScript stdio wrapper invokes Daniel Vazquez's six paid Apify Actors using your own Apify account. Tool discovery works without a token. The public [v1.0.0 release](https://github.com/Wandersport/wandersport-b2b-mcp/releases/tag/v1.0.0) provides an MCPB bundle and is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=wandersport-b2b-mcp).
+This free MIT-licensed TypeScript stdio wrapper invokes Daniel Vazquez's six paid Apify Actors using your own Apify account. Tool discovery works without a token. Find the [v1.1.0 MCPB release](https://github.com/Wandersport/wandersport-b2b-mcp/releases/tag/v1.1.0) and check the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=wandersport-b2b-mcp).
 
 ## Glama
 
@@ -24,6 +24,16 @@ See the [Glama listing](https://glama.ai/mcp/servers/Wandersport/wandersport-b2b
 Public pricing metadata checked December 18, 2026. Every Actor also charges $0.00005 per GB of Actor start memory, minimum one event. The current default of 4 GB means $0.00020 per run. Current metadata lists no separate dataset-item charge. The $0.001 audit and firmographic prices are 30-day launch rates. Check the linked Actor pages for current pricing and your Apify plan terms.
 
 Every tool accepts optional `maxTotalChargeUsd`, default $0.25, with a hard maximum of $0.25 and a strictly positive minimum. Apify enforces the requested per-run charge limit. Repeated calls can incur repeated charges. The wrapper never retries requests; a timeout, cancellation or failed response may still have started a paid run. Review your Apify Console before calling again. Runs use each Actor's current default build.
+
+### Optional shared daily budget
+
+Disabled by default. Set `WANDERSPORT_MCP_DAILY_CAP_USD=1.00` in every participating server process to allow up to $1 per token per UTC day. Use a nonnegative decimal (zero stops paid calls). Unset the variable to disable. Tool discovery never opens the ledger.
+
+Each call reserves its full per-run limit before the paid POST. For example, with $0.80 already spent or reserved, a $0.25 request is refused; request at most $0.20 instead. The ledger stores only the SHA-256 token digest, UTC reservation date and accounting data. A short exclusive lock protects each update, not the network call. A dead owner's lock can be retired after 30 seconds.
+
+With the cap enabled, the server follows the specific run ID, reads its dataset, then checks authenticated [run metadata](https://docs.apify.com/api/v2/actor-run-get) after Apify's [roughly ten-second accounting delay](https://docs.apify.com/api/v2/actors-actor-runs). Only a matching successful run with accounted events and reported usageTotalUsd releases unused reserve. Failed, timed-out or uncertain runs retain their full reservation for that day. This is a local guard, not an account-wide billing guarantee.
+
+Set `WANDERSPORT_MCP_LEDGER_PATH` to the same absolute filename for all clients. By default it is `wandersport-b2b-mcp/daily-spend.json` under the user's cache (Library/Caches on macOS, XDG_CACHE_HOME or ~/.cache on Linux). Use a private, persistent local directory with hard links and directory sync. In Docker, mount the whole directory read-write for the node user, not just one file. Keep the base file and adjacent immutable revisions together; history grows with use. Deleting, rolling back or evicting storage can reset protection. Separate volumes, tokens, machines or clients with different limits do not enforce one shared allowance.
 
 Website Redesign Lead Scorer's verified build 1.2.1 identifies paid advertising pixel tags (evidence of installed tags, not actual ad spend) and three-state form markup evidence: `WORKING_HANDLER`, `BROKEN`, `UNKNOWN_JS`. For an agency workflow, see [Agency Redesign Lead Machine](https://github.com/Wandersport/agency-redesign-lead-machine).
 
@@ -140,9 +150,9 @@ Audit only sites you are permitted to investigate. The GitHub Actor has an optio
 
 `npm test` runs offline mocked HTTP tests, stdio discovery and missing-token checks, registry schema validation and Dockerfile parsing. The source `server.json` is a template for the MCPB release. The workflow generates `release/server.json` with the actual SHA-256 of the bundle before publisher validation.
 
-## Release v1.0.0
+## Release v1.1.0
 
-The release workflow runs on the `v1.0.0` tag. To retry, dispatch the workflow on that same tag. It verifies existing release assets against the tagged commit and build provenance, uploads only absent assets and checks anonymous download before publishing through GitHub OIDC. A matching existing registry version is reused.
+The release workflow runs on the `v1.1.0` tag. To retry, dispatch the workflow on that same tag. It verifies existing release assets against the tagged commit and build provenance, uploads only absent assets and checks anonymous download before publishing through GitHub OIDC. A matching existing registry version is reused.
 
 The MCPB contains compiled JavaScript and all production dependencies, requiring a Node.js 22+ runtime supplied by the host. MCPB-compatible clients can install the `.mcpb` asset and prompt for the Apify token. New GHCR packages default to private, so the public GitHub release asset is used for registry distribution. The Dockerfile remains usable for local builds.
 

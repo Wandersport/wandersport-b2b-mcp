@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -105,7 +107,7 @@ test("real stdio initialize, list six strict schemas and missing token", async t
   await client.connect(transport);
   t.after(() => client.close());
   assert.equal(client.getServerVersion().name, "wandersport-b2b-mcp");
-  assert.equal(client.getServerVersion().version, "1.0.0");
+  assert.equal(client.getServerVersion().version, "1.1.0");
   const { tools } = await client.listTools();
   assert.equal(tools.length, 6);
   assert.deepEqual(new Set(tools.map(tool => tool.name)), new Set(Object.keys(examples)));
@@ -123,6 +125,42 @@ test("real stdio initialize, list six strict schemas and missing token", async t
   const response = await client.callTool({ name: "audit_website_redesign", arguments: {} });
   assert.equal(response.isError, true);
   assert.match(response.content[0].text, /APIFY_TOKEN.*https:\/\/console\.apify\.com\/settings\/integrations/);
+});
+
+test("daily cap gates the paid POST and settles only accounted, matching run metadata", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "mcp-budget-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const [key, value] of Object.entries({
+    WANDERSPORT_MCP_DAILY_CAP_USD: "0.25",
+    WANDERSPORT_MCP_LEDGER_PATH: join(dir, "ledger"),
+  })) {
+    const old = process.env[key];
+    t.after(() => { if (old === undefined) delete process.env[key]; else process.env[key] = old; });
+    process.env[key] = value;
+  }
+  for (const mode of ["success", "timeout", "wrongRun", "pending", "missing"]) {
+    let starts = 0;
+    const run = { id: "run1", status: "SUCCEEDED", finishedAt: "2025-01-01T00:00:00Z" };
+    const client = await connected(t, async (url, options) => {
+      if (options.method === "POST") {
+        starts++;
+        if (mode === "timeout") throw Error("timeout");
+        return Response.json({ data: { id: run.id, status: "RUNNING" } });
+      }
+      if (String(url).endsWith("?waitForFinish=60")) return Response.json({ data: run });
+      if (String(url).endsWith("/dataset/items")) return Response.json([{ usageTotalUsd: 0 }]);
+      return Response.json({ data: { ...run, id: mode === "wrongRun" ? "other" : run.id,
+        chargedEventCounts: { audit: 1 }, accountedChargedEventCounts: { audit: mode === "pending" ? 0 : 1 },
+        usageTotalUsd: mode === "missing" ? null : 0.05 } });
+    }, "test-" + mode);
+    const call = maxTotalChargeUsd => client.callTool({ name: "audit_website_redesign", arguments: { maxTotalChargeUsd } });
+    assert.equal((await client.listTools()).tools.length, 6);
+    assert.equal(Boolean((await call(0.25)).isError), mode === "timeout");
+    assert.equal((await call(0.21)).isError, true);
+    assert.equal(starts, 1);
+    assert.equal(Boolean((await call(0.20)).isError), mode !== "success");
+    assert.equal(starts, mode === "success" ? 2 : 1);
+  }
 });
 
 test("registry manifest validates against official schema and agrees with package metadata", () => {
