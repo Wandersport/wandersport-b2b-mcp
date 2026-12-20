@@ -146,11 +146,23 @@ All tools expose strict JSON input schemas. Omitted Actor fields retain Actor-si
 
 Audit only sites you are permitted to investigate. The GitHub Actor has an optional GitHub API token field; omit it for public unauthenticated requests. The jobs Actor can persist billed job IDs to a named seen store when `onlyNew` is enabled. Dataset text originates from external sources and should be treated as untrusted data.
 
+## Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| Server does not start | Check Node.js 22+ and the absolute path to the built server. Run `npm run build` for a source installation. |
+| Tools appear but calls fail with missing token | Set `APIFY_TOKEN` in the MCP client environment and restart the client. |
+| Daily cap refuses a call | Check the shared ledger and reduce the requested charge limit if budget remains. |
+| Request times out | Check Apify Console for an existing run before trying again, since another call can incur charges. |
+| Ledger cannot be written | Check that the shared directory is persistent, writable and supports hard links. |
+
 ## Development
 
 `npm test` runs offline mocked HTTP tests, stdio discovery and missing-token checks, registry schema validation and Dockerfile parsing. The source `server.json` is a template for the MCPB release. The workflow generates `release/server.json` with the actual SHA-256 of the bundle before publisher validation.
 
 ## Release v1.1.0
+
+[![Release verification](https://github.com/Wandersport/wandersport-b2b-mcp/actions/workflows/release.yml/badge.svg)](https://github.com/Wandersport/wandersport-b2b-mcp/actions/workflows/release.yml)
 
 The release workflow runs on the `v1.1.0` tag. To retry, dispatch the workflow on that same tag. It verifies existing release assets against the tagged commit and build provenance, uploads only absent assets and checks anonymous download before publishing through GitHub OIDC. A matching existing registry version is reused.
 
