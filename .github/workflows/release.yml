@@ -23,7 +23,7 @@ jobs:
       ASSET: wandersport-b2b-mcp.mcpb
       TAG: v1.1.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
