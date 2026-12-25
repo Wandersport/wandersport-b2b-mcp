@@ -75,7 +75,7 @@ jobs:
           node scripts/smoke-bundle.mjs release/extracted/dist/index.js
       - name: Attest bundle
         if: steps.existing.outputs.present == 'false'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release/wandersport-b2b-mcp.mcpb
       - name: Create release if absent
