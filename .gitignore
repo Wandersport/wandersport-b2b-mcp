@@ -4,6 +4,7 @@ dist/
 .env.*
 *.log
 *.tgz
+.DS_Store
 
 release/
 .publisher.tgz
